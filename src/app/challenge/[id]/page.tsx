@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { CountdownTimer } from '@/components/countdown-timer';
 import { LeaderboardTable } from '@/components/leaderboard-table';
+import { JoinChallengeButton } from '@/components/join-challenge-button';
 
 export default async function ChallengePage({ params }: { params: { id: string } }) {
   const data = await getChallengeAndLeaderboard(params.id);
@@ -33,11 +34,16 @@ export default async function ChallengePage({ params }: { params: { id: string }
             <p className="mt-2 font-body text-lg text-foreground/80 max-w-2xl mx-auto">
               {challenge.description}
             </p>
-            {isActive && (
-              <div className="mt-4 inline-flex items-center rounded-full bg-accent/10 px-4 py-2 text-accent">
-                <CountdownTimer endDate={challenge.endDate} />
-              </div>
-            )}
+            <div className="mt-4 flex items-center justify-center gap-4">
+              {isActive && (
+                <>
+                  <div className="inline-flex items-center rounded-full bg-accent/10 px-4 py-2 text-accent">
+                    <CountdownTimer endDate={challenge.endDate} />
+                  </div>
+                  <JoinChallengeButton challengeId={challenge.id} />
+                </>
+              )}
+            </div>
           </div>
         </header>
 

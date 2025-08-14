@@ -78,3 +78,11 @@ export async function getChallengeAndLeaderboard(id: string) {
   const leaderboard = leaderboards[id] || [];
   return { challenge, leaderboard };
 }
+
+export async function joinChallenge(id: string): Promise<{ success: boolean; message: string }> {
+  await delay(500);
+  console.log(`Joined challenge ${id}`);
+  // In a real app, you'd have some logic to add the user to the challenge.
+  // For this mock, we can just return a success message.
+  return { success: true, message: `Successfully joined challenge!` };
+}
