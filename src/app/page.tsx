@@ -1,6 +1,8 @@
 import { ChallengeList } from '@/components/challenge-list';
 import { getChallenges } from '@/lib/data';
-import { Trophy } from 'lucide-react';
+import { Trophy, PlusCircle } from 'lucide-react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 export default async function Home() {
   const { active, past } = await getChallenges();
@@ -18,6 +20,14 @@ export default async function Home() {
           <p className="mt-4 max-w-2xl mx-auto font-body text-lg text-foreground/80">
             Join an active challenge, track your progress, and climb the ranks to victory!
           </p>
+          <div className="mt-6">
+            <Button asChild>
+                <Link href="/admin">
+                    <PlusCircle className="mr-2 h-4 w-4" />
+                    Create Challenge
+                </Link>
+            </Button>
+          </div>
         </header>
         <ChallengeList activeChallenges={active} pastChallenges={past} />
       </main>
