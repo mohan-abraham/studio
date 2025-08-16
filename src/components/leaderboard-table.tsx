@@ -53,7 +53,7 @@ export function LeaderboardTable({ leaderboard }: { leaderboard: LeaderboardEntr
                 <TableCell>
                   <div className="flex items-center gap-4">
                     <Avatar>
-                      <AvatarImage src={entry.avatarUrl} alt={entry.name} data-ai-hint="person face" />
+                      <AvatarImage src={entry.avatar_url} alt={entry.name} data-ai-hint="person face" />
                       <AvatarFallback>{entry.name.substring(0, 2).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <span className="font-medium font-body">{entry.name}</span>

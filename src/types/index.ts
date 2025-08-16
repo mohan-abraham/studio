@@ -23,5 +23,10 @@ export interface LeaderboardEntry {
   rank: number;
   name: string;
   steps: number;
-  avatarUrl: string;
+  avatar_url: string;
+}
+
+export interface LeaderboardData {
+  challenge_id: number;
+  entries: LeaderboardEntry[];
 }

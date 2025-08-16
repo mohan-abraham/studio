@@ -1,5 +1,4 @@
-import type { Challenge, LeaderboardEntry } from '@/types';
-import { leaderboards } from './data-store';
+import type { Challenge, LeaderboardData } from '@/types';
 
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
@@ -24,14 +23,19 @@ export async function getChallengeAndLeaderboard(id: string) {
   const apiBaseUrl = 'http://localhost:8000/api/v1';
 
   try {
-    const response = await fetch(`${apiBaseUrl}/challenges/${id}/`, { next: { revalidate: 0 } });
-     if (!response.ok) {
+    const challengeRes = await fetch(`${apiBaseUrl}/challenges/${id}/`, { next: { revalidate: 0 } });
+    if (!challengeRes.ok) {
       return null;
     }
-    const challenge: Challenge = await response.json();
+    const challenge: Challenge = await challengeRes.json();
+
+    const leaderboardRes = await fetch(`${apiBaseUrl}/challenges/${id}/leaderboard/`, { next: { revalidate: 0 } });
+    if (!leaderboardRes.ok) {
+      // If leaderboard fails, we can still show the challenge info with an empty leaderboard
+      return { challenge, leaderboard: { challenge_id: parseInt(id), entries: [] } };
+    }
+    const leaderboard: LeaderboardData = await leaderboardRes.json();
     
-    // Using mock leaderboard data for now
-    const leaderboard = leaderboards[id] || [];
     return { challenge, leaderboard };
 
   } catch (error) {

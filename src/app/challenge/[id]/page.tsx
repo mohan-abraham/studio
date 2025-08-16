@@ -48,7 +48,7 @@ export default async function ChallengePage({ params }: { params: { id: string }
         </header>
 
         <div className="animate-in fade-in-50">
-          <LeaderboardTable leaderboard={leaderboard} />
+          <LeaderboardTable leaderboard={leaderboard.entries} />
         </div>
       </main>
     </div>
