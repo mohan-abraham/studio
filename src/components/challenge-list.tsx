@@ -26,7 +26,7 @@ export function ChallengeList() {
         if (error) {
           throw new Error(error);
         }
-        setActiveChallenges(active);
+        setActiveChallenges(active || []);
       } catch (e) {
         setActiveError((e as Error).message || "Failed to load active challenges.");
       } finally {
@@ -47,7 +47,7 @@ export function ChallengeList() {
       if (error) {
         throw new Error(error);
       }
-      setPastChallenges(past);
+      setPastChallenges(past || []);
     } catch (e) {
       setPastError((e as Error).message || "Failed to load past challenges.");
     } finally {
