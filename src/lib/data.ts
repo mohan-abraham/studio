@@ -1,4 +1,4 @@
-import type { Challenge, LeaderboardData, ChallengeListResponse } from '@/types';
+import type { Challenge, LeaderboardData } from '@/types';
 
 const apiBaseUrl = 'http://localhost:8000/api/v1';
 
@@ -17,28 +17,22 @@ export async function getChallenges({ status }: { status: 'active' | 'past' | 'u
   }
 }
 
-export async function getChallengeAndLeaderboard(id: string) {
+export async function getLeaderboard(id: string): Promise<LeaderboardData | null> {
   try {
-    const challengeRes = await fetch(`${apiBaseUrl}/challenges/${id}/`, { next: { revalidate: 0 } });
-    if (!challengeRes.ok) {
-      return null;
-    }
-    const challenge: Challenge = await challengeRes.json();
-
     const leaderboardRes = await fetch(`${apiBaseUrl}/challenges/${id}/leaderboard/`, { next: { revalidate: 0 } });
     if (!leaderboardRes.ok) {
       // If leaderboard fails, we can still show the challenge info with an empty leaderboard
-      return { challenge, leaderboard: { challenge_id: parseInt(id), entries: [] } };
+      return { challenge_id: parseInt(id), entries: [] };
     }
     const leaderboard: LeaderboardData = await leaderboardRes.json();
-    
-    return { challenge, leaderboard };
+    return leaderboard;
 
   } catch (error) {
-    console.error(`Error fetching challenge ${id}:`, error);
+    console.error(`Error fetching leaderboard for challenge ${id}:`, error);
     return null;
   }
 }
+
 
 export async function joinChallenge(id: string): Promise<{ success: boolean; message: string }> {
   await new Promise(res => setTimeout(res, 500));

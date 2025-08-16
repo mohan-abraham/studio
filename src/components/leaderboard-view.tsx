@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { LeaderboardTable } from "./leaderboard-table";
-import { getChallengeAndLeaderboard } from "@/lib/data";
+import { getLeaderboard } from "@/lib/data";
 import type { Challenge, LeaderboardData } from "@/types";
 import { Skeleton } from "./ui/skeleton";
 import { AlertTriangle, ArrowLeft } from "lucide-react";
@@ -11,30 +11,28 @@ import { Button } from "./ui/button";
 import { JoinChallengeButton } from "./join-challenge-button";
 
 export function LeaderboardView({
-  challengeId,
+  challenge,
   onBack,
 }: {
-  challengeId: string;
+  challenge: Challenge;
   onBack: () => void;
 }) {
-  const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!challengeId) return;
+    if (!challenge.id) return;
 
     const fetchData = async () => {
       setIsLoading(true);
       setError(null);
       try {
-        const data = await getChallengeAndLeaderboard(challengeId);
+        const data = await getLeaderboard(challenge.id);
         if (!data) {
-          throw new Error("Challenge not found.");
+          throw new Error("Leaderboard data not found.");
         }
-        setChallenge(data.challenge);
-        setLeaderboard(data.leaderboard);
+        setLeaderboard(data);
       } catch (e) {
         setError((e as Error).message || "Failed to load leaderboard.");
       } finally {
@@ -43,7 +41,7 @@ export function LeaderboardView({
     };
 
     fetchData();
-  }, [challengeId]);
+  }, [challenge.id]);
 
   return (
     <div className="animate-in fade-in-50">
@@ -52,20 +50,12 @@ export function LeaderboardView({
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Challenges
         </Button>
-        {isLoading ? (
-            <Skeleton className="h-10 w-3/4" />
-        ) : challenge ? (
-            <div className="flex justify-between items-center">
-                <h1 className="font-headline text-4xl font-bold tracking-tight text-primary">
-                    {challenge.name}
-                </h1>
-                <JoinChallengeButton challengeId={challengeId} />
-            </div>
-        ) : (
-             <h1 className="font-headline text-4xl font-bold tracking-tight text-destructive">
-                Error
+        <div className="flex justify-between items-center">
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-primary">
+                {challenge.name}
             </h1>
-        )}
+            <JoinChallengeButton challengeId={challenge.id} />
+        </div>
        </header>
 
        <div className="mt-6">

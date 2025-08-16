@@ -9,7 +9,7 @@ import { getChallenges } from "@/lib/data";
 import { Skeleton } from "./ui/skeleton";
 import { AlertTriangle } from "lucide-react";
 
-export function ChallengeList({ onViewLeaderboard }: { onViewLeaderboard: (challengeId: string) => void }) {
+export function ChallengeList({ onViewLeaderboard }: { onViewLeaderboard: (challenge: Challenge) => void }) {
   const [activeChallenges, setActiveChallenges] = useState<Challenge[]>([]);
   const [pastChallenges, setPastChallenges] = useState<Challenge[]>([]);
   const [upcomingChallenges, setUpcomingChallenges] = useState<Challenge[]>([]);

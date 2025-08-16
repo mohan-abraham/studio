@@ -5,7 +5,7 @@ import { CountdownTimer } from './countdown-timer';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 
-export function ChallengeCard({ challenge, onView }: { challenge: Challenge, onView: (challengeId: string) => void }) {
+export function ChallengeCard({ challenge, onView }: { challenge: Challenge, onView: (challenge: Challenge) => void }) {
   const isActive = new Date(challenge.end_date) > new Date();
   const isUpcoming = new Date(challenge.start_date) > new Date();
 
@@ -26,7 +26,7 @@ export function ChallengeCard({ challenge, onView }: { challenge: Challenge, onV
         ) : (
           <Badge variant="outline">Challenge Ended</Badge>
         )}
-        <Button variant="link" className="text-primary font-bold" onClick={() => onView(challenge.id)}>
+        <Button variant="link" className="text-primary font-bold" onClick={() => onView(challenge)}>
             View
             <ChevronRight className="h-5 w-5" />
         </Button>

@@ -8,20 +8,20 @@ import { Trophy } from 'lucide-react';
 import type { Challenge } from '@/types';
 
 export default function Home() {
-  const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
+  const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(null);
 
-  const handleViewLeaderboard = (challengeId: string) => {
-    setSelectedChallengeId(challengeId);
+  const handleViewLeaderboard = (challenge: Challenge) => {
+    setSelectedChallenge(challenge);
   };
 
   const handleBackToList = () => {
-    setSelectedChallengeId(null);
+    setSelectedChallenge(null);
   };
 
   return (
     <div className="min-h-screen bg-background">
       <main className="container mx-auto p-4 py-8 md:p-8">
-        {!selectedChallengeId ? (
+        {!selectedChallenge ? (
           <>
             <header className="mb-8 flex justify-between items-center">
                 <div className="flex items-center gap-4">
@@ -41,7 +41,7 @@ export default function Home() {
             <ChallengeList onViewLeaderboard={handleViewLeaderboard} />
           </>
         ) : (
-          <LeaderboardView challengeId={selectedChallengeId} onBack={handleBackToList} />
+          <LeaderboardView challenge={selectedChallenge} onBack={handleBackToList} />
         )}
       </main>
     </div>
