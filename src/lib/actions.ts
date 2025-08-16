@@ -14,11 +14,8 @@ interface CreateChallengePayload {
 }
 
 export async function createChallenge(payload: CreateChallengePayload): Promise<Challenge> {
-    const apiBaseUrl = process.env.API_BASE_URL;
-    if (!apiBaseUrl) {
-        throw new Error('API_BASE_URL is not set');
-    }
-
+    const apiBaseUrl = 'http://localhost:8000/api/v1';
+    
     try {
         const response = await fetch(`${apiBaseUrl}/challenges/`, {
             method: 'POST',
@@ -26,6 +23,7 @@ export async function createChallenge(payload: CreateChallengePayload): Promise<
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify(payload),
+            cache: 'no-store',
         });
 
         if (!response.ok) {
@@ -36,12 +34,14 @@ export async function createChallenge(payload: CreateChallengePayload): Promise<
 
         const newChallenge: Challenge = await response.json();
         
-        // Revalidate the home page to show the new challenge
         revalidatePath('/');
         
         return newChallenge;
     } catch (error) {
         console.error('Error creating challenge:', error);
+        if (error instanceof TypeError && error.message.includes('fetch failed')) {
+            throw new Error('Could not connect to the backend server. Please ensure it is running.');
+        }
         throw new Error('Could not create the challenge due to a network or server error.');
     }
 }
