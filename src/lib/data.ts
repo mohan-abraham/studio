@@ -1,15 +1,10 @@
 import type { Challenge, ChallengeListResponse, LeaderboardEntry } from '@/types';
 import { leaderboards } from './data-store';
-import { createChallenge as createChallengeAction } from './actions';
 
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export async function getChallenges() {
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-  if (!apiBaseUrl) {
-    console.error('NEXT_PUBLIC_API_BASE_URL is not set');
-    return { active: [], past: [], error: 'API URL is not configured.' };
-  }
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
 
   try {
     const response = await fetch(`${apiBaseUrl}/challenges/`, { next: { revalidate: 0 }, cache: 'no-store' });
@@ -34,10 +29,7 @@ export async function getChallenges() {
 }
 
 export async function getChallengeAndLeaderboard(id: string) {
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-  if (!apiBaseUrl) {
-    throw new Error('NEXT_PUBLIC_API_BASE_URL is not set');
-  }
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
 
   try {
     const response = await fetch(`${apiBaseUrl}/challenges/${id}/`, { next: { revalidate: 0 } });
@@ -60,10 +52,6 @@ export async function joinChallenge(id: string): Promise<{ success: boolean; mes
   await delay(500);
   console.log(`Joined challenge ${id}`);
   // In a real app, you'd have some logic to add the user to the challenge.
-  // For this mock, we can just return a success message.
+  // For this mock, we can also return a success message.
   return { success: true, message: `Successfully joined challenge!` };
-}
-
-export async function createChallenge(name: string, duration: number): Promise<Challenge> {
-    return createChallengeAction(name, duration);
 }

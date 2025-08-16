@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -26,7 +27,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { createChallenge } from '@/lib/actions';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
@@ -72,7 +72,7 @@ export default function AdminPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      await createChallenge({
+      const payload = {
         name: values.name,
         description: values.description,
         start_date: new Date(values.startDate).toISOString(),
@@ -80,7 +80,22 @@ export default function AdminPage() {
         goal_type: values.goalType,
         goal_value: values.goalValue,
         is_public: values.isPublic,
+      };
+
+      const response = await fetch('http://localhost:8000/api/v1/challenges/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('Failed to create challenge:', errorData);
+        throw new Error(`Failed to create challenge: ${response.statusText}`);
+      }
+      
       toast({
         title: 'Success!',
         description: `Challenge "${values.name}" has been created.`,
@@ -172,24 +187,26 @@ export default function AdminPage() {
                             />
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                             <FormField
+                            <FormField
                                 control={form.control}
                                 name="goalType"
                                 render={({ field }) => (
-                                    <FormItem>
+                                <FormItem>
                                     <FormLabel>Goal Type</FormLabel>
                                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl>
+                                    <FormControl>
                                         <SelectTrigger>
-                                            <SelectValue placeholder="Select a goal type" />
+                                        <SelectValue placeholder="Select a goal type" />
                                         </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
+                                    </FormControl>
+                                    <SelectContent>
                                         <SelectItem value="total_steps">Total Steps</SelectItem>
-                                        </SelectContent>
+                                        <SelectItem value="distance">Distance (km)</SelectItem>
+                                        <SelectItem value="active_minutes">Active Minutes</SelectItem>
+                                    </SelectContent>
                                     </Select>
                                     <FormMessage />
-                                    </FormItem>
+                                </FormItem>
                                 )}
                             />
                             <FormField
@@ -197,16 +214,15 @@ export default function AdminPage() {
                                 name="goalValue"
                                 render={({ field }) => (
                                     <FormItem>
-                                    <FormLabel>Goal Value</FormLabel>
-                                    <FormControl>
-                                        <Input type="number" placeholder="e.g., 100000" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
+                                        <FormLabel>Goal Value</FormLabel>
+                                        <FormControl>
+                                            <Input type="number" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
                                     </FormItem>
                                 )}
                             />
                         </div>
-
                         <FormField
                             control={form.control}
                             name="isPublic"
@@ -220,18 +236,17 @@ export default function AdminPage() {
                                 </FormControl>
                                 <div className="space-y-1 leading-none">
                                     <FormLabel>
-                                    Make Public
+                                    Public Challenge
                                     </FormLabel>
                                     <FormDescription>
-                                    If checked, this challenge will be visible to everyone.
+                                    Make this challenge visible to everyone on the platform.
                                     </FormDescription>
                                 </div>
                                 </FormItem>
                             )}
                         />
-
-                        <Button type="submit" disabled={form.formState.isSubmitting}>
-                        {form.formState.isSubmitting ? 'Creating...' : 'Create Challenge'}
+                        <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+                            {form.formState.isSubmitting ? 'Creating...' : 'Create Challenge'}
                         </Button>
                     </form>
                 </Form>
