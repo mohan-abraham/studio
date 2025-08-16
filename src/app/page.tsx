@@ -1,9 +1,9 @@
 import { ChallengeList } from '@/components/challenge-list';
 import { getChallenges } from '@/lib/data';
-import { Trophy } from 'lucide-react';
+import { Trophy, AlertTriangle } from 'lucide-react';
 
 export default async function Home() {
-  const { active, past } = await getChallenges();
+  const { active, past, error } = await getChallenges();
 
   return (
     <div className="min-h-screen bg-background">
@@ -19,7 +19,17 @@ export default async function Home() {
             Join an active challenge, track your progress, and climb the ranks to victory!
           </p>
         </header>
-        <ChallengeList activeChallenges={active} pastChallenges={past} />
+        {error ? (
+          <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-destructive/50 bg-destructive/5 p-12 text-center text-destructive">
+            <AlertTriangle className="h-12 w-12" />
+            <h2 className="mt-4 text-xl font-bold">Could not connect to server</h2>
+            <p className="mt-2 max-w-md text-sm">
+              There was an error fetching the challenges. Please make sure the backend server is running and accessible.
+            </p>
+          </div>
+        ) : (
+          <ChallengeList activeChallenges={active} pastChallenges={past} />
+        )}
       </main>
     </div>
   );

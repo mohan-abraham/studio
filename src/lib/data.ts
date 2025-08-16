@@ -7,13 +7,17 @@ const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 export async function getChallenges() {
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
   if (!apiBaseUrl) {
-    throw new Error('NEXT_PUBLIC_API_BASE_URL is not set');
+    console.error('NEXT_PUBLIC_API_BASE_URL is not set');
+    return { active: [], past: [], error: 'API URL is not configured.' };
   }
 
   try {
-    const response = await fetch(`${apiBaseUrl}/challenges/`, { next: { revalidate: 0 } });
+    const response = await fetch(`${apiBase-url}/challenges/`, { next: { revalidate: 0 }, cache: 'no-store' });
     if (!response.ok) {
-        throw new Error(`Failed to fetch challenges: ${response.statusText}`);
+      console.error(`Failed to fetch challenges: ${response.status} ${response.statusText}`);
+      const errorBody = await response.text();
+      console.error('Error body:', errorBody);
+      return { active: [], past: [], error: `Server returned ${response.status}` };
     }
     const data: ChallengeListResponse = await response.json();
     
@@ -21,11 +25,11 @@ export async function getChallenges() {
     const active = data.results.filter(c => new Date(c.end_date) > now);
     const past = data.results.filter(c => new Date(c.end_date) <= now);
     
-    return { active, past };
+    return { active, past, error: null };
   } catch (error) {
     console.error('Error fetching challenges:', error);
     // Return empty arrays on error to prevent crashing the page
-    return { active: [], past: [] };
+    return { active: [], past: [], error: 'Could not connect to the backend server.' };
   }
 }
 
