@@ -12,7 +12,7 @@ export async function getChallenges() {
   }
 
   try {
-    const response = await fetch(`${apiBase-url}/challenges/`, { next: { revalidate: 0 }, cache: 'no-store' });
+    const response = await fetch(`${apiBaseUrl}/challenges/`, { next: { revalidate: 0 }, cache: 'no-store' });
     if (!response.ok) {
       console.error(`Failed to fetch challenges: ${response.status} ${response.statusText}`);
       const errorBody = await response.text();
