@@ -7,23 +7,25 @@ export async function getChallenges() {
   const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
 
   try {
-    const response = await fetch(`${apiBaseUrl}/challenges/`, { next: { revalidate: 0 }, cache: 'no-store' });
-    if (!response.ok) {
-      console.error(`Failed to fetch challenges: ${response.status} ${response.statusText}`);
-      const errorBody = await response.text();
-      console.error('Error body:', errorBody);
-      return { active: [], past: [], error: `Server returned ${response.status}` };
+    const [activeRes, pastRes] = await Promise.all([
+      fetch(`${apiBaseUrl}/challenges/?status=active`, { next: { revalidate: 0 }, cache: 'no-store' }),
+      fetch(`${apiBaseUrl}/challenges/?status=past`, { next: { revalidate: 0 }, cache: 'no-store' })
+    ]);
+
+    if (!activeRes.ok || !pastRes.ok) {
+      console.error(`Failed to fetch challenges:`, {
+        activeStatus: activeRes.status,
+        pastStatus: pastRes.status
+      });
+      return { active: [], past: [], error: 'Failed to fetch challenges from server.' };
     }
-    const data: ChallengeListResponse = await response.json();
     
-    const now = new Date();
-    const active = data.results.filter(c => new Date(c.end_date) > now);
-    const past = data.results.filter(c => new Date(c.end_date) <= now);
+    const activeData: ChallengeListResponse = await activeRes.json();
+    const pastData: ChallengeListResponse = await pastRes.json();
     
-    return { active, past, error: null };
+    return { active: activeData.results, past: pastData.results, error: null };
   } catch (error) {
     console.error('Error fetching challenges:', error);
-    // Return empty arrays on error to prevent crashing the page
     return { active: [], past: [], error: 'Could not connect to the backend server.' };
   }
 }
