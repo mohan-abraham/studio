@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -6,30 +7,49 @@ import type { Challenge } from "@/types";
 import { ChallengeCard } from "./challenge-card";
 import { getChallenges } from "@/lib/data";
 import { Skeleton } from "./ui/skeleton";
+import { AlertTriangle } from "lucide-react";
 
-interface ChallengeListProps {
-  initialActiveChallenges: Challenge[];
-}
-
-export function ChallengeList({ initialActiveChallenges }: ChallengeListProps) {
-  const [activeChallenges, setActiveChallenges] = useState<Challenge[]>(initialActiveChallenges);
+export function ChallengeList() {
+  const [activeChallenges, setActiveChallenges] = useState<Challenge[]>([]);
   const [pastChallenges, setPastChallenges] = useState<Challenge[]>([]);
+  const [isLoadingActive, setIsLoadingActive] = useState(true);
   const [isLoadingPast, setIsLoadingPast] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [activeError, setActiveError] = useState<string | null>(null);
+  const [pastError, setPastError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchActiveChallenges = async () => {
+      setIsLoadingActive(true);
+      setActiveError(null);
+      try {
+        const { active, error } = await getChallenges({ status: 'active' });
+        if (error) {
+          throw new Error(error);
+        }
+        setActiveChallenges(active);
+      } catch (e) {
+        setActiveError((e as Error).message || "Failed to load active challenges.");
+      } finally {
+        setIsLoadingActive(false);
+      }
+    };
+    fetchActiveChallenges();
+  }, []);
+
 
   const fetchPastChallenges = async () => {
-    if (pastChallenges.length > 0) return; // Don't refetch if we already have them
+    if (pastChallenges.length > 0 || isLoadingPast) return; 
     
     setIsLoadingPast(true);
-    setError(null);
+    setPastError(null);
     try {
-      const { past, error: fetchError } = await getChallenges({ status: 'past' });
-      if (fetchError) {
-        throw new Error(fetchError);
+      const { past, error } = await getChallenges({ status: 'past' });
+      if (error) {
+        throw new Error(error);
       }
       setPastChallenges(past);
     } catch (e) {
-      setError((e as Error).message || "Failed to load past challenges.");
+      setPastError((e as Error).message || "Failed to load past challenges.");
     } finally {
       setIsLoadingPast(false);
     }
@@ -42,7 +62,21 @@ export function ChallengeList({ initialActiveChallenges }: ChallengeListProps) {
         <TabsTrigger value="past" onClick={fetchPastChallenges}>Past Challenges</TabsTrigger>
       </TabsList>
       <TabsContent value="active" className="mt-6">
-        {activeChallenges.length > 0 ? (
+        {isLoadingActive ? (
+           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+             {[...Array(3)].map((_, i) => (
+                 <CardSkeleton key={i} />
+             ))}
+         </div>
+        ) : activeError ? (
+            <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-destructive/50 bg-destructive/5 p-12 text-center text-destructive">
+                <AlertTriangle className="h-12 w-12" />
+                <h2 className="mt-4 text-xl font-bold">Could not connect to server</h2>
+                <p className="mt-2 max-w-md text-sm">
+                There was an error fetching the challenges. Please make sure the backend server is running at http://localhost:8000 and is accessible.
+                </p>
+            </div>
+        ) : activeChallenges.length > 0 ? (
           <div className="grid animate-in fade-in-50 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {activeChallenges.map((challenge) => (
               <ChallengeCard key={challenge.id} challenge={challenge} />
@@ -61,9 +95,9 @@ export function ChallengeList({ initialActiveChallenges }: ChallengeListProps) {
                     <CardSkeleton key={i} />
                 ))}
             </div>
-        ) : error ? (
+        ) : pastError ? (
             <div className="text-center py-16 text-destructive font-body">
-                Error: {error}
+                Error: {pastError}
             </div>
         ) : pastChallenges.length > 0 ? (
           <div className="grid animate-in fade-in-50 gap-6 md:grid-cols-2 lg:grid-cols-3">
