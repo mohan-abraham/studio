@@ -2,25 +2,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { LeaderboardTable } from "./leaderboard-table";
 import { getChallengeAndLeaderboard } from "@/lib/data";
 import type { Challenge, LeaderboardData } from "@/types";
 import { Skeleton } from "./ui/skeleton";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { Button } from "./ui/button";
 
-export function LeaderboardDialog({
+export function LeaderboardView({
   challengeId,
-  onClose,
+  onBack,
 }: {
   challengeId: string;
-  onClose: () => void;
+  onBack: () => void;
 }) {
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardData | null>(null);
@@ -51,22 +45,31 @@ export function LeaderboardDialog({
   }, [challengeId]);
 
   return (
-    <Dialog open={!!challengeId} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[625px]">
-        <DialogHeader>
-          {isLoading ? (
-             <Skeleton className="h-8 w-[300px]" />
-          ) : error ? (
-            <DialogTitle>Error</DialogTitle>
-          ) : challenge ? (
-            <DialogTitle>{challenge.name} - Leaderboard</DialogTitle>
-          ) : null}
-        </DialogHeader>
+    <div className="animate-in fade-in-50">
+       <header className="mb-8">
+        <Button onClick={onBack} variant="outline" className="mb-6">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Challenges
+        </Button>
+        {isLoading ? (
+            <Skeleton className="h-10 w-3/4" />
+        ) : challenge ? (
+            <h1 className="font-headline text-4xl font-bold tracking-tight text-primary">
+                {challenge.name} - Leaderboard
+            </h1>
+        ) : (
+             <h1 className="font-headline text-4xl font-bold tracking-tight text-destructive">
+                Error
+            </h1>
+        )}
+       </header>
+
+       <div className="mt-6">
         {isLoading ? (
           <div className="space-y-4 py-4">
-             <Skeleton className="h-10 w-full" />
-             <Skeleton className="h-20 w-full" />
-             <Skeleton className="h-20 w-full" />
+             <Skeleton className="h-12 w-full" />
+             <Skeleton className="h-24 w-full" />
+             <Skeleton className="h-24 w-full" />
           </div>
         ) : error ? (
             <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-destructive/50 bg-destructive/5 p-12 text-center text-destructive">
@@ -77,11 +80,7 @@ export function LeaderboardDialog({
         ) : leaderboard ? (
           <LeaderboardTable leaderboard={leaderboard.entries} />
         ) : null}
-         <Button variant="ghost" size="icon" className="absolute right-4 top-4" onClick={onClose}>
-            <X className="h-4 w-4" />
-            <span className="sr-only">Close</span>
-        </Button>
-      </DialogContent>
-    </Dialog>
+       </div>
+    </div>
   );
 }
