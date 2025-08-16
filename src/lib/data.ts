@@ -1,4 +1,4 @@
-import type { Challenge, ChallengeListResponse, LeaderboardEntry } from '@/types';
+import type { Challenge, LeaderboardEntry } from '@/types';
 import { leaderboards } from './data-store';
 
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
@@ -13,8 +13,8 @@ export async function getChallenges({ status }: { status: 'active' | 'past' }) {
         console.error(`Failed to fetch active challenges:`, { status: activeRes.status });
         return { active: [], past: [], error: 'Failed to fetch active challenges from server.' };
       }
-      const activeData: ChallengeListResponse = await activeRes.json();
-      return { active: activeData.results, past: [], error: null };
+      const activeData: Challenge[] = await activeRes.json();
+      return { active: activeData, past: [], error: null };
     }
 
     if (status === 'past') {
@@ -23,8 +23,8 @@ export async function getChallenges({ status }: { status: 'active' | 'past' }) {
         console.error(`Failed to fetch past challenges:`, { status: pastRes.status });
         return { active: [], past: [], error: 'Failed to fetch past challenges from server.' };
       }
-      const pastData: ChallengeListResponse = await pastRes.json();
-      return { active: [], past: pastData.results, error: null };
+      const pastData: Challenge[] = await pastRes.json();
+      return { active: [], past: pastData, error: null };
     }
     
     return { active: [], past: [], error: 'Invalid status provided.' };
