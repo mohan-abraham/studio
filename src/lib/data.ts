@@ -1,10 +1,8 @@
-import type { Challenge, LeaderboardData } from '@/types';
+import type { Challenge, LeaderboardData, ChallengeListResponse } from '@/types';
 
-const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
+const apiBaseUrl = 'http://localhost:8000/api/v1';
 
 export async function getChallenges({ status }: { status: 'active' | 'past' | 'upcoming' }) {
-  const apiBaseUrl = 'http://localhost:8000/api/v1';
-
   try {
     const response = await fetch(`${apiBaseUrl}/challenges/?status=${status}`, { next: { revalidate: 0 }, cache: 'no-store' });
      if (!response.ok) {
@@ -20,8 +18,6 @@ export async function getChallenges({ status }: { status: 'active' | 'past' | 'u
 }
 
 export async function getChallengeAndLeaderboard(id: string) {
-  const apiBaseUrl = 'http://localhost:8000/api/v1';
-
   try {
     const challengeRes = await fetch(`${apiBaseUrl}/challenges/${id}/`, { next: { revalidate: 0 } });
     if (!challengeRes.ok) {
@@ -45,7 +41,7 @@ export async function getChallengeAndLeaderboard(id: string) {
 }
 
 export async function joinChallenge(id: string): Promise<{ success: boolean; message: string }> {
-  await delay(500);
+  await new Promise(res => setTimeout(res, 500));
   console.log(`Joined challenge ${id}`);
   // In a real app, you'd have some logic to add the user to the challenge.
   // For this mock, we can also return a success message.

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChevronRight } from 'lucide-react';
 import type { Challenge } from '@/types';
@@ -6,7 +5,7 @@ import { CountdownTimer } from './countdown-timer';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 
-export function ChallengeCard({ challenge }: { challenge: Challenge }) {
+export function ChallengeCard({ challenge, onView }: { challenge: Challenge, onView: (challengeId: string) => void }) {
   const isActive = new Date(challenge.end_date) > new Date();
   const isUpcoming = new Date(challenge.start_date) > new Date();
 
@@ -27,11 +26,9 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
         ) : (
           <Badge variant="outline">Challenge Ended</Badge>
         )}
-        <Button asChild variant="link" className="text-primary font-bold">
-          <Link href={`/challenge/${challenge.id}`}>
+        <Button variant="link" className="text-primary font-bold" onClick={() => onView(challenge.id)}>
             View
             <ChevronRight className="h-5 w-5" />
-          </Link>
         </Button>
       </CardFooter>
     </Card>

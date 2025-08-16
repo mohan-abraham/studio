@@ -8,6 +8,7 @@ import { ChallengeCard } from "./challenge-card";
 import { getChallenges } from "@/lib/data";
 import { Skeleton } from "./ui/skeleton";
 import { AlertTriangle } from "lucide-react";
+import { LeaderboardDialog } from "./leaderboard-dialog";
 
 export function ChallengeList() {
   const [activeChallenges, setActiveChallenges] = useState<Challenge[]>([]);
@@ -21,6 +22,8 @@ export function ChallengeList() {
   const [activeError, setActiveError] = useState<string | null>(null);
   const [pastError, setPastError] = useState<string | null>(null);
   const [upcomingError, setUpcomingError] = useState<string | null>(null);
+
+  const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
 
 
   useEffect(() => {
@@ -78,8 +81,17 @@ export function ChallengeList() {
       setIsLoadingUpcoming(false);
     }
   };
+  
+  const handleViewLeaderboard = (challengeId: string) => {
+    setSelectedChallengeId(challengeId);
+  }
+
+  const handleCloseDialog = () => {
+    setSelectedChallengeId(null);
+  }
 
   return (
+    <>
     <Tabs defaultValue="active" className="w-full">
       <TabsList className="grid w-full grid-cols-3 md:mx-auto md:w-1/2 lg:w-1/3">
         <TabsTrigger value="active">Active</TabsTrigger>
@@ -105,7 +117,7 @@ export function ChallengeList() {
         ) : activeChallenges.length > 0 ? (
           <div className="grid animate-in fade-in-50 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {activeChallenges.map((challenge) => (
-              <ChallengeCard key={challenge.id} challenge={challenge} />
+              <ChallengeCard key={challenge.id} challenge={challenge} onView={handleViewLeaderboard} />
             ))}
           </div>
         ) : (
@@ -133,7 +145,7 @@ export function ChallengeList() {
         ) : upcomingChallenges.length > 0 ? (
           <div className="grid animate-in fade-in-50 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {upcomingChallenges.map((challenge) => (
-              <ChallengeCard key={challenge.id} challenge={challenge} />
+              <ChallengeCard key={challenge.id} challenge={challenge} onView={handleViewLeaderboard} />
             ))}
           </div>
         ) : (
@@ -157,7 +169,7 @@ export function ChallengeList() {
         ) : pastChallenges.length > 0 ? (
           <div className="grid animate-in fade-in-50 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {pastChallenges.map((challenge) => (
-              <ChallengeCard key={challenge.id} challenge={challenge} />
+              <ChallengeCard key={challenge.id} challenge={challenge} onView={handleViewLeaderboard} />
             ))}
           </div>
         ) : (
@@ -167,6 +179,13 @@ export function ChallengeList() {
         )}
       </TabsContent>
     </Tabs>
+     {selectedChallengeId && (
+        <LeaderboardDialog
+          challengeId={selectedChallengeId}
+          onClose={handleCloseDialog}
+        />
+      )}
+    </>
   );
 }
 
