@@ -14,9 +14,9 @@ interface CreateChallengePayload {
 }
 
 export async function createChallenge(payload: CreateChallengePayload): Promise<Challenge> {
-    const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+    const apiBaseUrl = process.env.API_BASE_URL;
     if (!apiBaseUrl) {
-        throw new Error('NEXT_PUBLIC_API_BASE_URL is not set');
+        throw new Error('API_BASE_URL is not set');
     }
 
     try {
