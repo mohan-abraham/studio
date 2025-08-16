@@ -15,7 +15,7 @@ export default async function ChallengePage({ params }: { params: { id: string }
   }
 
   const { challenge, leaderboard } = data;
-  const isActive = challenge.status === 'active';
+  const isActive = new Date(challenge.end_date) > new Date();
 
   return (
     <div className="min-h-screen bg-background">
@@ -38,7 +38,7 @@ export default async function ChallengePage({ params }: { params: { id: string }
               {isActive && (
                 <>
                   <div className="inline-flex items-center rounded-full bg-accent/10 px-4 py-2 text-accent">
-                    <CountdownTimer endDate={challenge.endDate} />
+                    <CountdownTimer endDate={challenge.end_date} />
                   </div>
                   <JoinChallengeButton challengeId={challenge.id} />
                 </>

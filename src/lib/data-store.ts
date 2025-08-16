@@ -1,41 +1,41 @@
 import type { Challenge, LeaderboardEntry } from '@/types';
 
 export const challenges: Challenge[] = [
-  {
-    id: 'city-sprint-challenge-1',
-    name: 'City Sprint Challenge',
-    description: 'Walk the most steps in 30 days and win amazing prizes!',
-    endDate: new Date(new Date().setDate(new Date().getDate() + 28)).toISOString(),
-    status: 'active',
-  },
-  {
-    id: 'summer-step-a-thon-2',
-    name: 'Summer Step-a-Thon',
-    description: 'Stay active this summer and compete with friends.',
-    endDate: new Date(new Date().setDate(new Date().getDate() + 50)).toISOString(),
-    status: 'active',
-  },
-  {
-    id: 'new-year-resolution-3',
-    name: 'New Year Resolution',
-    description: 'Kickstart your new year with a healthy walking habit.',
-    endDate: new Date(new Date().setDate(new Date().getDate() - 5)).toISOString(),
-    status: 'past',
-  },
-  {
-    id: 'autumn-amble-4',
-    name: 'Autumn Amble',
-    description: 'Enjoy the autumn colors while climbing the leaderboard.',
-    endDate: new Date(new Date().setDate(new Date().getDate() - 40)).toISOString(),
-    status: 'past',
-  },
-  {
-    id: 'spring-forward-5',
-    name: 'Spring Forward',
-    description: 'Shake off the winter chill with our spring challenge.',
-    endDate: new Date(new Date().setDate(new Date().getDate() - 100)).toISOString(),
-    status: 'past',
-  },
+  // {
+  //   id: 'city-sprint-challenge-1',
+  //   name: 'City Sprint Challenge',
+  //   description: 'Walk the most steps in 30 days and win amazing prizes!',
+  //   endDate: new Date(new Date().setDate(new Date().getDate() + 28)).toISOString(),
+  //   status: 'active',
+  // },
+  // {
+  //   id: 'summer-step-a-thon-2',
+  //   name: 'Summer Step-a-Thon',
+  //   description: 'Stay active this summer and compete with friends.',
+  //   endDate: new Date(new Date().setDate(new Date().getDate() + 50)).toISOString(),
+  //   status: 'active',
+  // },
+  // {
+  //   id: 'new-year-resolution-3',
+  //   name: 'New Year Resolution',
+  //   description: 'Kickstart your new year with a healthy walking habit.',
+  //   endDate: new Date(new Date().setDate(new Date().getDate() - 5)).toISOString(),
+  //   status: 'past',
+  // },
+  // {
+  //   id: 'autumn-amble-4',
+  //   name: 'Autumn Amble',
+  //   description: 'Enjoy the autumn colors while climbing the leaderboard.',
+  //   endDate: new Date(new Date().setDate(new Date().getDate() - 40)).toISOString(),
+  //   status: 'past',
+  // },
+  // {
+  //   id: 'spring-forward-5',
+  //   name: 'Spring Forward',
+  //   description: 'Shake off the winter chill with our spring challenge.',
+  //   endDate: new Date(new Date().setDate(new Date().getDate() - 100)).toISOString(),
+  //   status: 'past',
+  // },
 ];
 
 export const leaderboards: Record<string, LeaderboardEntry[]> = {

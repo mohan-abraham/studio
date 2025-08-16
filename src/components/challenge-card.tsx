@@ -6,7 +6,7 @@ import { CountdownTimer } from './countdown-timer';
 import { Badge } from './ui/badge';
 
 export function ChallengeCard({ challenge }: { challenge: Challenge }) {
-  const isActive = challenge.status === 'active';
+  const isActive = new Date(challenge.end_date) > new Date();
 
   return (
     <Link href={`/challenge/${challenge.id}`} className="group block h-full">
@@ -20,7 +20,7 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
         <CardContent className="flex-grow"></CardContent>
         <CardFooter className="flex justify-between items-center bg-card p-4 border-t">
           {isActive ? (
-            <CountdownTimer endDate={challenge.endDate} />
+            <CountdownTimer endDate={challenge.end_date} />
           ) : (
             <Badge variant="outline">Challenge Ended</Badge>
           )}
