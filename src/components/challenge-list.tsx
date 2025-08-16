@@ -12,21 +12,27 @@ import { AlertTriangle } from "lucide-react";
 export function ChallengeList() {
   const [activeChallenges, setActiveChallenges] = useState<Challenge[]>([]);
   const [pastChallenges, setPastChallenges] = useState<Challenge[]>([]);
+  const [upcomingChallenges, setUpcomingChallenges] = useState<Challenge[]>([]);
+
   const [isLoadingActive, setIsLoadingActive] = useState(true);
   const [isLoadingPast, setIsLoadingPast] = useState(false);
+  const [isLoadingUpcoming, setIsLoadingUpcoming] = useState(false);
+
   const [activeError, setActiveError] = useState<string | null>(null);
   const [pastError, setPastError] = useState<string | null>(null);
+  const [upcomingError, setUpcomingError] = useState<string | null>(null);
+
 
   useEffect(() => {
     const fetchActiveChallenges = async () => {
       setIsLoadingActive(true);
       setActiveError(null);
       try {
-        const { active, error } = await getChallenges({ status: 'active' });
+        const { challenges, error } = await getChallenges({ status: 'active' });
         if (error) {
           throw new Error(error);
         }
-        setActiveChallenges(active || []);
+        setActiveChallenges(challenges || []);
       } catch (e) {
         setActiveError((e as Error).message || "Failed to load active challenges.");
       } finally {
@@ -43,11 +49,11 @@ export function ChallengeList() {
     setIsLoadingPast(true);
     setPastError(null);
     try {
-      const { past, error } = await getChallenges({ status: 'past' });
+      const { challenges, error } = await getChallenges({ status: 'past' });
       if (error) {
         throw new Error(error);
       }
-      setPastChallenges(past || []);
+      setPastChallenges(challenges || []);
     } catch (e) {
       setPastError((e as Error).message || "Failed to load past challenges.");
     } finally {
@@ -55,12 +61,32 @@ export function ChallengeList() {
     }
   };
 
+  const fetchUpcomingChallenges = async () => {
+    if (upcomingChallenges.length > 0 || isLoadingUpcoming) return; 
+    
+    setIsLoadingUpcoming(true);
+    setUpcomingError(null);
+    try {
+      const { challenges, error } = await getChallenges({ status: 'upcoming' });
+      if (error) {
+        throw new Error(error);
+      }
+      setUpcomingChallenges(challenges || []);
+    } catch (e) {
+      setUpcomingError((e as Error).message || "Failed to load upcoming challenges.");
+    } finally {
+      setIsLoadingUpcoming(false);
+    }
+  };
+
   return (
     <Tabs defaultValue="active" className="w-full">
-      <TabsList className="grid w-full grid-cols-2 md:mx-auto md:w-1/2 lg:w-1/3">
-        <TabsTrigger value="active">Active Challenges</TabsTrigger>
-        <TabsTrigger value="past" onClick={fetchPastChallenges}>Past Challenges</TabsTrigger>
+      <TabsList className="grid w-full grid-cols-3 md:mx-auto md:w-1/2 lg:w-1/3">
+        <TabsTrigger value="active">Active</TabsTrigger>
+        <TabsTrigger value="upcoming" onClick={fetchUpcomingChallenges}>Upcoming</TabsTrigger>
+        <TabsTrigger value="past" onClick={fetchPastChallenges}>Past</TabsTrigger>
       </TabsList>
+      
       <TabsContent value="active" className="mt-6">
         {isLoadingActive ? (
            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -88,6 +114,35 @@ export function ChallengeList() {
           </div>
         )}
       </TabsContent>
+
+      <TabsContent value="upcoming" className="mt-6">
+        {isLoadingUpcoming ? (
+           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+             {[...Array(3)].map((_, i) => (
+                 <CardSkeleton key={i} />
+             ))}
+         </div>
+        ) : upcomingError ? (
+            <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-destructive/50 bg-destructive/5 p-12 text-center text-destructive">
+                <AlertTriangle className="h-12 w-12" />
+                <h2 className="mt-4 text-xl font-bold">Could not connect to server</h2>
+                <p className="mt-2 max-w-md text-sm">
+                There was an error fetching the challenges. Please make sure the backend server is running at http://localhost:8000 and is accessible.
+                </p>
+            </div>
+        ) : upcomingChallenges.length > 0 ? (
+          <div className="grid animate-in fade-in-50 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {upcomingChallenges.map((challenge) => (
+              <ChallengeCard key={challenge.id} challenge={challenge} />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-16 text-muted-foreground font-body">
+            No upcoming challenges right now. Check back soon!
+          </div>
+        )}
+      </TabsContent>
+
       <TabsContent value="past" className="mt-6">
         {isLoadingPast ? (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

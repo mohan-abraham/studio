@@ -3,35 +3,20 @@ import { leaderboards } from './data-store';
 
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
-export async function getChallenges({ status }: { status: 'active' | 'past' }) {
+export async function getChallenges({ status }: { status: 'active' | 'past' | 'upcoming' }) {
   const apiBaseUrl = 'http://localhost:8000/api/v1';
 
   try {
-    if (status === 'active') {
-      const activeRes = await fetch(`${apiBaseUrl}/challenges/?status=active`, { next: { revalidate: 0 }, cache: 'no-store' });
-       if (!activeRes.ok) {
-        console.error(`Failed to fetch active challenges:`, { status: activeRes.status });
-        return { active: [], past: [], error: 'Failed to fetch active challenges from server.' };
-      }
-      const activeData: Challenge[] = await activeRes.json();
-      return { active: activeData, past: [], error: null };
+    const response = await fetch(`${apiBaseUrl}/challenges/?status=${status}`, { next: { revalidate: 0 }, cache: 'no-store' });
+     if (!response.ok) {
+      console.error(`Failed to fetch ${status} challenges:`, { status: response.status });
+      return { challenges: null, error: `Failed to fetch ${status} challenges from server.` };
     }
-
-    if (status === 'past') {
-      const pastRes = await fetch(`${apiBaseUrl}/challenges/?status=past`, { next: { revalidate: 0 }, cache: 'no-store' });
-       if (!pastRes.ok) {
-        console.error(`Failed to fetch past challenges:`, { status: pastRes.status });
-        return { active: [], past: [], error: 'Failed to fetch past challenges from server.' };
-      }
-      const pastData: Challenge[] = await pastRes.json();
-      return { active: [], past: pastData, error: null };
-    }
-    
-    return { active: [], past: [], error: 'Invalid status provided.' };
-
+    const data: Challenge[] = await response.json();
+    return { challenges: data, error: null };
   } catch (error) {
-    console.error('Error fetching challenges:', error);
-    return { active: [], past: [], error: 'Could not connect to the backend server.' };
+    console.error(`Error fetching ${status} challenges:`, error);
+    return { challenges: null, error: 'Could not connect to the backend server.' };
   }
 }
 

@@ -17,9 +17,7 @@ export default function Home() {
                 Stride Leaderboard
               </h1>
             </div>
-            <Button asChild>
-              <Link href="/admin">Create Challenge</Link>
-            </Button>
+            
         </header>
 
         <div className="text-center mb-8">
