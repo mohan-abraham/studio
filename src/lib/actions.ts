@@ -3,25 +3,21 @@
 import { Challenge } from '@/types';
 import { revalidatePath } from 'next/cache';
 
-export async function createChallenge(name: string, duration: number): Promise<Challenge> {
+interface CreateChallengePayload {
+  name: string;
+  description: string;
+  start_date: string;
+  end_date: string;
+  goal_type: string;
+  goal_value: number;
+  is_public: boolean;
+}
+
+export async function createChallenge(payload: CreateChallengePayload): Promise<Challenge> {
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
     if (!apiBaseUrl) {
         throw new Error('NEXT_PUBLIC_API_BASE_URL is not set');
     }
-
-    const startDate = new Date();
-    const endDate = new Date();
-    endDate.setDate(startDate.getDate() + duration);
-
-    const payload = {
-        name: name,
-        description: `A new challenge: ${name}`,
-        start_date: startDate.toISOString(),
-        end_date: endDate.toISOString(),
-        goal_type: "total_steps",
-        goal_value: 0,
-        is_public: true
-    };
 
     try {
         const response = await fetch(`${apiBaseUrl}/challenges/`, {

@@ -14,6 +14,15 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
@@ -25,9 +34,23 @@ const formSchema = z.object({
   name: z.string().min(2, {
     message: 'Challenge name must be at least 2 characters.',
   }),
-  duration: z.coerce.number().positive({
-    message: 'Duration must be a positive number of days.',
+  description: z.string().min(10, {
+    message: 'Description must be at least 10 characters.',
   }),
+  startDate: z.string().refine((val) => !isNaN(Date.parse(val)), {
+    message: 'Invalid date format.',
+  }),
+  endDate: z.string().refine((val) => !isNaN(Date.parse(val)), {
+    message: 'Invalid date format.',
+  }),
+  goalType: z.string(),
+  goalValue: z.coerce.number().min(0, {
+    message: 'Goal value must be a non-negative number.',
+  }),
+  isPublic: z.boolean().default(true),
+}).refine(data => new Date(data.endDate) > new Date(data.startDate), {
+    message: "End date must be after start date",
+    path: ["endDate"],
 });
 
 export default function AdminPage() {
@@ -38,13 +61,26 @@ export default function AdminPage() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      duration: 30,
+      description: '',
+      startDate: new Date().toISOString().substring(0, 16),
+      endDate: new Date(new Date().setDate(new Date().getDate() + 30)).toISOString().substring(0, 16),
+      goalType: 'total_steps',
+      goalValue: 100000,
+      isPublic: true,
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      await createChallenge(values.name, values.duration);
+      await createChallenge({
+        name: values.name,
+        description: values.description,
+        start_date: new Date(values.startDate).toISOString(),
+        end_date: new Date(values.endDate).toISOString(),
+        goal_type: values.goalType,
+        goal_value: values.goalValue,
+        is_public: values.isPublic,
+      });
       toast({
         title: 'Success!',
         description: `Challenge "${values.name}" has been created.`,
@@ -53,7 +89,7 @@ export default function AdminPage() {
     } catch (error) {
       toast({
         title: 'Error',
-        description: 'Could not create the challenge.',
+        description: (error as Error).message || 'Could not create the challenge.',
         variant: 'destructive',
       });
     }
@@ -82,37 +118,118 @@ export default function AdminPage() {
                 <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                         <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Challenge Name</FormLabel>
-                            <FormControl>
-                                <Input placeholder="e.g., City Sprint Challenge" {...field} />
-                            </FormControl>
-                            <FormDescription>
-                                This is the public name of your challenge.
-                            </FormDescription>
-                            <FormMessage />
-                            </FormItem>
-                        )}
+                            control={form.control}
+                            name="name"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Challenge Name</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="e.g., City Sprint Challenge" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
                         />
                         <FormField
-                        control={form.control}
-                        name="duration"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Duration (in days)</FormLabel>
-                            <FormControl>
-                                <Input type="number" placeholder="e.g., 30" {...field} />
-                            </FormControl>
-                            <FormDescription>
-                                How many days will the challenge last?
-                            </FormDescription>
-                            <FormMessage />
-                            </FormItem>
-                        )}
+                            control={form.control}
+                            name="description"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Description</FormLabel>
+                                <FormControl>
+                                    <Textarea placeholder="Describe the challenge..." {...field} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
                         />
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <FormField
+                                control={form.control}
+                                name="startDate"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Start Date</FormLabel>
+                                    <FormControl>
+                                        <Input type="datetime-local" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="endDate"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>End Date</FormLabel>
+                                    <FormControl>
+                                        <Input type="datetime-local" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                             <FormField
+                                control={form.control}
+                                name="goalType"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Goal Type</FormLabel>
+                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Select a goal type" />
+                                        </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                        <SelectItem value="total_steps">Total Steps</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="goalValue"
+                                render={({ field }) => (
+                                    <FormItem>
+                                    <FormLabel>Goal Value</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" placeholder="e.g., 100000" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
+
+                        <FormField
+                            control={form.control}
+                            name="isPublic"
+                            render={({ field }) => (
+                                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                                <FormControl>
+                                    <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                    />
+                                </FormControl>
+                                <div className="space-y-1 leading-none">
+                                    <FormLabel>
+                                    Make Public
+                                    </FormLabel>
+                                    <FormDescription>
+                                    If checked, this challenge will be visible to everyone.
+                                    </FormDescription>
+                                </div>
+                                </FormItem>
+                            )}
+                        />
+
                         <Button type="submit" disabled={form.formState.isSubmitting}>
                         {form.formState.isSubmitting ? 'Creating...' : 'Create Challenge'}
                         </Button>
