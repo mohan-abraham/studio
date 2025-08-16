@@ -56,6 +56,8 @@ export function LeaderboardDialog({
         <DialogHeader>
           {isLoading ? (
              <Skeleton className="h-8 w-[300px]" />
+          ) : error ? (
+            <DialogTitle>Error</DialogTitle>
           ) : challenge ? (
             <DialogTitle>{challenge.name} - Leaderboard</DialogTitle>
           ) : null}
@@ -69,7 +71,7 @@ export function LeaderboardDialog({
         ) : error ? (
             <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-destructive/50 bg-destructive/5 p-12 text-center text-destructive">
                 <AlertTriangle className="h-12 w-12" />
-                <h2 className="mt-4 text-xl font-bold">Error</h2>
+                <h2 className="mt-4 text-xl font-bold">Could not load leaderboard</h2>
                 <p className="mt-2 max-w-md text-sm">{error}</p>
             </div>
         ) : leaderboard ? (
