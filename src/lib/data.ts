@@ -4,7 +4,7 @@ import { leaderboards } from './data-store';
 const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
 export async function getChallenges({ status }: { status: 'active' | 'past' }) {
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
+  const apiBaseUrl = 'http://localhost:8000/api/v1';
 
   try {
     if (status === 'active') {
@@ -36,7 +36,7 @@ export async function getChallenges({ status }: { status: 'active' | 'past' }) {
 }
 
 export async function getChallengeAndLeaderboard(id: string) {
-  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000/api/v1';
+  const apiBaseUrl = 'http://localhost:8000/api/v1';
 
   try {
     const response = await fetch(`${apiBaseUrl}/challenges/${id}/`, { next: { revalidate: 0 } });
