@@ -8,6 +8,7 @@ import type { Challenge, LeaderboardData } from "@/types";
 import { Skeleton } from "./ui/skeleton";
 import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { Button } from "./ui/button";
+import { JoinChallengeButton } from "./join-challenge-button";
 
 export function LeaderboardView({
   challengeId,
@@ -54,9 +55,12 @@ export function LeaderboardView({
         {isLoading ? (
             <Skeleton className="h-10 w-3/4" />
         ) : challenge ? (
-            <h1 className="font-headline text-4xl font-bold tracking-tight text-primary">
-                {challenge.name} - Leaderboard
-            </h1>
+            <div className="flex justify-between items-center">
+                <h1 className="font-headline text-4xl font-bold tracking-tight text-primary">
+                    {challenge.name}
+                </h1>
+                <JoinChallengeButton challengeId={challengeId} />
+            </div>
         ) : (
              <h1 className="font-headline text-4xl font-bold tracking-tight text-destructive">
                 Error
