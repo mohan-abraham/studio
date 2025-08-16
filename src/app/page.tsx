@@ -3,7 +3,7 @@ import { getChallenges } from '@/lib/data';
 import { Trophy, AlertTriangle } from 'lucide-react';
 
 export default async function Home() {
-  const { active, past, error } = await getChallenges();
+  const { active, error } = await getChallenges({ status: 'active' });
 
   return (
     <div className="min-h-screen bg-background">
@@ -28,7 +28,7 @@ export default async function Home() {
             </p>
           </div>
         ) : (
-          <ChallengeList activeChallenges={active} pastChallenges={past} />
+          <ChallengeList initialActiveChallenges={active} />
         )}
       </main>
     </div>
