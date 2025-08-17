@@ -41,9 +41,6 @@ function HomePageContent() {
           if (challengeToSelect) {
             setSelectedChallenge(challengeToSelect);
           }
-          // Clean up URL after processing the challenge_id
-          const newUrl = window.location.pathname;
-          router.replace(newUrl, { scroll: false });
         }
       } catch (error) {
         console.error("Failed to fetch challenges:", error);
@@ -52,8 +49,8 @@ function HomePageContent() {
       }
     };
     fetchAndSelectChallenge();
-    // The dependency array is tricky. We want this to run once on load, 
-    // and let the user navigate freely after.
+    // We only want this to run on initial load when searchParams might exist.
+    // Subsequent navigation should be handled by user interaction.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -64,8 +61,11 @@ function HomePageContent() {
 
   const handleBackToList = () => {
     setSelectedChallenge(null);
+    // When going back, we can clean up the URL
+    router.replace(window.location.pathname, { scroll: false });
   };
   
+  // A more specific loading state for when we expect a challenge to be selected from the URL
   if (isLoading && searchParams.get('challenge_id')) {
     return (
       <div className="min-h-screen bg-background">
