@@ -19,7 +19,7 @@ function HomePageContent() {
   const router = useRouter();
 
   useEffect(() => {
-    const fetchAllChallenges = async () => {
+    const fetchAndSelectChallenge = async () => {
       setIsLoading(true);
       try {
         const [active, upcoming, past] = await Promise.all([
@@ -41,7 +41,7 @@ function HomePageContent() {
           if (challengeToSelect) {
             setSelectedChallenge(challengeToSelect);
           }
-          // Clean up URL
+          // Clean up URL after processing the challenge_id
           const newUrl = window.location.pathname;
           router.replace(newUrl, { scroll: false });
         }
@@ -51,8 +51,11 @@ function HomePageContent() {
         setIsLoading(false);
       }
     };
-    fetchAllChallenges();
-  }, [searchParams, router]);
+    fetchAndSelectChallenge();
+    // The dependency array is tricky. We want this to run once on load, 
+    // and let the user navigate freely after.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
 
   const handleViewLeaderboard = (challenge: Challenge) => {
