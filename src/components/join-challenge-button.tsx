@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { JoinChallengeDialog } from "./join-challenge-dialog";
-import { Check, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 
 export function JoinChallengeButton({ challengeId }: { challengeId: string }) {
@@ -14,7 +14,7 @@ export function JoinChallengeButton({ challengeId }: { challengeId: string }) {
 
   useEffect(() => {
     // Check for query params that indicate a successful return from Fitbit
-    const joinedChallengeId = searchParams.get('joined_challenge_id');
+    const joinedChallengeId = searchParams.get('challenge_id');
     if (joinedChallengeId === challengeId) {
       setIsJoined(true);
     }
@@ -36,8 +36,6 @@ export function JoinChallengeButton({ challengeId }: { challengeId: string }) {
       open={isDialogOpen}
       onOpenChange={setIsDialogOpen}
       onSuccess={() => {
-        // This will be called after successful auth, which now happens via redirect.
-        // We'll use a query param to confirm.
         setIsJoined(true);
         setIsDialogOpen(false);
       }}

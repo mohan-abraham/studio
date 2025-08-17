@@ -2,7 +2,7 @@ import type { Challenge, LeaderboardData } from '@/types';
 
 const apiBaseUrl = 'http://localhost:8000/api/v1';
 
-export async function getChallenges({ status }: { status: 'active' | 'past' | 'upcoming' }) {
+export async function getChallenges({ status }: { status: 'active' | 'past' | 'upcoming' }): Promise<{ challenges: Challenge[] | null, error: string | null }> {
   try {
     const response = await fetch(`${apiBaseUrl}/challenges/?status=${status}`, { next: { revalidate: 0 }, cache: 'no-store' });
      if (!response.ok) {

@@ -1,14 +1,59 @@
 
 'use client';
 
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { ChallengeList } from '@/components/challenge-list';
 import { LeaderboardView } from '@/components/leaderboard-view';
 import { Trophy } from 'lucide-react';
 import type { Challenge } from '@/types';
+import { getChallenges } from '@/lib/data';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default function Home() {
+function HomePageContent() {
   const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [allChallenges, setAllChallenges] = useState<Challenge[]>([]);
+
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  useEffect(() => {
+    const fetchAllChallenges = async () => {
+      setIsLoading(true);
+      try {
+        const [active, upcoming, past] = await Promise.all([
+          getChallenges({ status: 'active' }),
+          getChallenges({ status: 'upcoming' }),
+          getChallenges({ status: 'past' }),
+        ]);
+
+        const challenges = [
+          ...(active.challenges || []),
+          ...(upcoming.challenges || []),
+          ...(past.challenges || []),
+        ];
+        setAllChallenges(challenges);
+
+        const challengeId = searchParams.get('challenge_id');
+        if (challengeId) {
+          const challengeToSelect = challenges.find(c => c.id === challengeId);
+          if (challengeToSelect) {
+            setSelectedChallenge(challengeToSelect);
+          }
+          // Clean up URL
+          const newUrl = window.location.pathname;
+          router.replace(newUrl, { scroll: false });
+        }
+      } catch (error) {
+        console.error("Failed to fetch challenges:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchAllChallenges();
+  }, [searchParams, router]);
+
 
   const handleViewLeaderboard = (challenge: Challenge) => {
     setSelectedChallenge(challenge);
@@ -17,6 +62,21 @@ export default function Home() {
   const handleBackToList = () => {
     setSelectedChallenge(null);
   };
+  
+  if (isLoading && searchParams.get('challenge_id')) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="container mx-auto p-4 py-8 md:p-8">
+            <div className="space-y-4 py-4">
+             <Skeleton className="h-12 w-1/2" />
+             <Skeleton className="h-24 w-full" />
+             <Skeleton className="h-24 w-full" />
+             <Skeleton className="h-24 w-full" />
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -46,4 +106,12 @@ export default function Home() {
       </main>
     </div>
   );
+}
+
+export default function Home() {
+    return (
+        <React.Suspense fallback={<div>Loading...</div>}>
+            <HomePageContent />
+        </React.Suspense>
+    )
 }
