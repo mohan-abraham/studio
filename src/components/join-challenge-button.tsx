@@ -1,43 +1,17 @@
+
 "use client";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { joinChallenge } from "@/lib/data";
-import { useToast } from "@/hooks/use-toast";
+import { JoinChallengeDialog } from "./join-challenge-dialog";
 import { Check, Loader2 } from "lucide-react";
 
 export function JoinChallengeButton({ challengeId }: { challengeId: string }) {
-  const [isLoading, setIsLoading] = useState(false);
   const [isJoined, setIsJoined] = useState(false);
-  const { toast } = useToast();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const handleClick = async () => {
-    setIsLoading(true);
-    try {
-      const result = await joinChallenge(challengeId);
-      if (result.success) {
-        toast({
-          title: "Success!",
-          description: result.message,
-        });
-        setIsJoined(true);
-      } else {
-        toast({
-          title: "Error",
-          description: "Could not join the challenge.",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "An unexpected error occurred.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // In a real app, we'd check if the user has already joined this challenge.
+  // For now, we'll just use local state after a successful "join".
 
   if (isJoined) {
     return (
@@ -49,11 +23,18 @@ export function JoinChallengeButton({ challengeId }: { challengeId: string }) {
   }
 
   return (
-    <Button onClick={handleClick} disabled={isLoading}>
-      {isLoading ? (
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-      ) : null}
-      Join Challenge
-    </Button>
+    <JoinChallengeDialog 
+      challengeId={challengeId}
+      open={isDialogOpen}
+      onOpenChange={setIsDialogOpen}
+      onSuccess={() => {
+        setIsJoined(true);
+        setIsDialogOpen(false);
+      }}
+    >
+      <Button onClick={() => setIsDialogOpen(true)}>
+        Join Challenge
+      </Button>
+    </JoinChallengeDialog>
   );
 }

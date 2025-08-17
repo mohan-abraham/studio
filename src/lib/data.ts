@@ -32,12 +32,3 @@ export async function getLeaderboard(id: string): Promise<LeaderboardData | null
     return null;
   }
 }
-
-
-export async function joinChallenge(id: string): Promise<{ success: boolean; message: string }> {
-  await new Promise(res => setTimeout(res, 500));
-  console.log(`Joined challenge ${id}`);
-  // In a real app, you'd have some logic to add the user to the challenge.
-  // For this mock, we can also return a success message.
-  return { success: true, message: `Successfully joined challenge!` };
-}
