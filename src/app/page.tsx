@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ChallengeList } from '@/components/challenge-list';
 import { LeaderboardView } from '@/components/leaderboard-view';
@@ -9,6 +9,7 @@ import { Trophy } from 'lucide-react';
 import type { Challenge } from '@/types';
 import { getChallengeById } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
+import { UserProfile } from '@/components/user-profile';
 
 function HomePageContent() {
   const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(null);
@@ -78,6 +79,7 @@ function HomePageContent() {
                     Stride Leaderboard
                   </h1>
                 </div>
+                <UserProfile />
             </header>
 
             <div className="text-center mb-8">

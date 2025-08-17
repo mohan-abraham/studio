@@ -29,3 +29,15 @@ export interface LeaderboardData {
   challenge_id: number;
   entries: LeaderboardEntry[];
 }
+
+export interface User {
+    id: number;
+    email: string;
+    name: string;
+    avatar: string;
+    fitbit_connected: boolean;
+    fitbit_user_id: string;
+    location: string;
+    gpn_id: string;
+    created_at: string;
+  }

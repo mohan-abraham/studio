@@ -1,4 +1,4 @@
-import type { Challenge, LeaderboardData } from '@/types';
+import type { Challenge, LeaderboardData, User } from '@/types';
 
 const apiBaseUrl = 'http://localhost:8000/api/v1';
 
@@ -47,3 +47,21 @@ export async function getLeaderboard(id: string): Promise<LeaderboardData | null
     return null;
   }
 }
+
+export async function getUserProfile(): Promise<{ user: User | null, error: string | null, status: number }> {
+    try {
+      const response = await fetch(`${apiBaseUrl}/user/profile/`, {
+        next: { revalidate: 0 },
+        cache: 'no-store'
+      });
+  
+      if (!response.ok) {
+        return { user: null, error: `Failed to fetch profile.`, status: response.status };
+      }
+      const data: User = await response.json();
+      return { user: data, error: null, status: response.status };
+    } catch (error) {
+      console.error(`Error fetching user profile:`, error);
+      return { user: null, error: 'Could not connect to the backend server.', status: 500 };
+    }
+  }
