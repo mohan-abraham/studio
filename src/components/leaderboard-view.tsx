@@ -1,14 +1,15 @@
 
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, useCallback } from "react";
 import { LeaderboardTable } from "./leaderboard-table";
 import { getLeaderboard } from "@/lib/data";
 import type { Challenge, LeaderboardData } from "@/types";
 import { Skeleton } from "./ui/skeleton";
-import { AlertTriangle, ArrowLeft } from "lucide-react";
+import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 import { Button } from "./ui/button";
 import { JoinChallengeButton } from "./join-challenge-button";
+import { cn } from "@/lib/utils";
 
 function LeaderboardViewContent({
   challenge,
@@ -19,29 +20,38 @@ function LeaderboardViewContent({
 }) {
   const [leaderboard, setLeaderboard] = useState<LeaderboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!challenge.id) return;
-
-    const fetchData = async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const data = await getLeaderboard(challenge.id);
-        if (!data) {
-          throw new Error("Leaderboard data not found.");
-        }
-        setLeaderboard(data);
-      } catch (e) {
-        setError((e as Error).message || "Failed to load leaderboard.");
-      } finally {
-        setIsLoading(false);
+  const fetchData = useCallback(async () => {
+    setError(null);
+    try {
+      const data = await getLeaderboard(challenge.id);
+      if (!data) {
+        throw new Error("Leaderboard data not found.");
       }
-    };
-
-    fetchData();
+      setLeaderboard(data);
+    } catch (e) {
+      setError((e as Error).message || "Failed to load leaderboard.");
+    }
   }, [challenge.id]);
+
+  useEffect(() => {
+    const initialLoad = async () => {
+        setIsLoading(true);
+        await fetchData();
+        setIsLoading(false);
+    }
+    if (challenge.id) {
+        initialLoad();
+    }
+  }, [challenge.id, fetchData]);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await fetchData();
+    setIsRefreshing(false);
+  };
 
   return (
     <div className="animate-in fade-in-50">
@@ -50,11 +60,17 @@ function LeaderboardViewContent({
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Challenges
         </Button>
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center gap-4">
             <h1 className="font-headline text-4xl font-bold tracking-tight text-primary">
                 {challenge.name}
             </h1>
-            <JoinChallengeButton challengeId={challenge.id} />
+            <div className="flex items-center gap-2">
+                <Button onClick={handleRefresh} variant="outline" size="icon" disabled={isRefreshing}>
+                    <RefreshCw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
+                    <span className="sr-only">Refresh Leaderboard</span>
+                </Button>
+                <JoinChallengeButton challengeId={challenge.id} />
+            </div>
         </div>
        </header>
 
@@ -72,7 +88,7 @@ function LeaderboardViewContent({
                 <p className="mt-2 max-w-md text-sm">{error}</p>
             </div>
         ) : leaderboard ? (
-          <LeaderboardTable leaderboard={leaderboard.entries} />
+          <LeaderboardTable leaderboard={leaderboard.entries} isRefreshing={isRefreshing} />
         ) : null}
        </div>
     </div>

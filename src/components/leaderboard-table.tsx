@@ -1,3 +1,4 @@
+
 import {
   Table,
   TableBody,
@@ -10,8 +11,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { LeaderboardEntry } from "@/types";
 import { Footprints, MapPin, Trophy } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
+import { cn } from "@/lib/utils";
 
-export function LeaderboardTable({ leaderboard }: { leaderboard: LeaderboardEntry[] }) {
+export function LeaderboardTable({ leaderboard, isRefreshing }: { leaderboard: LeaderboardEntry[], isRefreshing?: boolean }) {
   const getTrophyColor = (rank: number) => {
     switch (rank) {
       case 1: return "text-yellow-400";
@@ -30,7 +32,7 @@ export function LeaderboardTable({ leaderboard }: { leaderboard: LeaderboardEntr
          </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
-        <div className="overflow-x-auto">
+        <div className={cn("overflow-x-auto transition-opacity", isRefreshing && "opacity-50")}>
           <Table>
             <TableHeader>
               <TableRow>
