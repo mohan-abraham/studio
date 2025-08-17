@@ -26,6 +26,7 @@ export async function getChallengeById(id: string): Promise<{ challenge: Challen
   try {
     const response = await fetch(`${apiBaseUrl}/challenges/${id}/`, { 
       next: { revalidate: 0 },
+      cache: 'no-store',
       credentials: 'include'
     });
     if (!response.ok) {
@@ -77,3 +78,23 @@ export async function getUserProfile(): Promise<{ user: User | null, error: stri
       return { user: null, error: 'Could not connect to the backend server.', status: 500 };
     }
   }
+
+
+export async function checkUserJoinedChallenge(challengeId: string): Promise<{ isJoined: boolean, error: string | null }> {
+    try {
+        const response = await fetch(`${apiBaseUrl}/user/challenge-profile?challenge_id=${challengeId}`, {
+            next: { revalidate: 0 },
+            cache: 'no-store',
+            credentials: 'include'
+        });
+
+        if (response.ok) {
+            return { isJoined: true, error: null };
+        } else {
+            return { isJoined: false, error: 'User not joined.' };
+        }
+    } catch (error) {
+        console.error(`Error checking user challenge profile:`, error);
+        return { isJoined: false, error: 'Could not connect to the backend server.' };
+    }
+}
