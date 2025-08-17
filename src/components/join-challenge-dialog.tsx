@@ -47,12 +47,10 @@ interface JoinChallengeDialogProps {
   children: React.ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess: () => void;
 }
 
-export function JoinChallengeDialog({ challengeId, children, open, onOpenChange, onSuccess }: JoinChallengeDialogProps) {
+export function JoinChallengeDialog({ challengeId, children, open, onOpenChange }: JoinChallengeDialogProps) {
   const { toast } = useToast();
-  const router = useRouter();
   const [isConnecting, setIsConnecting] = useState(false);
 
 

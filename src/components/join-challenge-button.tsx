@@ -14,6 +14,7 @@ export function JoinChallengeButton({ challengeId }: { challengeId: string }) {
 
   useEffect(() => {
     // Check for query params that indicate a successful return from Fitbit
+    // This is the primary indicator that a user has successfully joined.
     const joinedChallengeId = searchParams.get('challenge_id');
     if (joinedChallengeId === challengeId) {
       setIsJoined(true);
@@ -35,10 +36,6 @@ export function JoinChallengeButton({ challengeId }: { challengeId: string }) {
       challengeId={challengeId}
       open={isDialogOpen}
       onOpenChange={setIsDialogOpen}
-      onSuccess={() => {
-        setIsJoined(true);
-        setIsDialogOpen(false);
-      }}
     >
       <Button onClick={() => setIsDialogOpen(true)}>
         Join Challenge

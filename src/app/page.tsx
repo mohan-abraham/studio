@@ -35,6 +35,7 @@ function HomePageContent() {
         ];
         setAllChallenges(challenges);
 
+        // Now that all challenges are loaded, check the URL param.
         const challengeId = searchParams.get('challenge_id');
         if (challengeId) {
           const challengeToSelect = challenges.find(c => c.id === challengeId);
@@ -49,10 +50,10 @@ function HomePageContent() {
       }
     };
     fetchAndSelectChallenge();
-    // We only want this to run on initial load when searchParams might exist.
-    // Subsequent navigation should be handled by user interaction.
+    // The dependency on searchParams is correct here, as we need to react
+    // to its presence on initial load.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [searchParams]);
 
 
   const handleViewLeaderboard = (challenge: Challenge) => {
