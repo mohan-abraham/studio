@@ -55,9 +55,9 @@ export function LeaderboardTable({ leaderboard }: { leaderboard: LeaderboardEntr
                     <div className="flex items-center gap-4">
                       <Avatar>
                         <AvatarImage src={entry.avatar_url} alt={entry.name} data-ai-hint="person face" />
-                        <AvatarFallback>{entry.name.substring(0, 2).toUpperCase()}</AvatarFallback>
+                        <AvatarFallback>{entry.name ? entry.name.substring(0, 2).toUpperCase() : 'NA'}</AvatarFallback>
                       </Avatar>
-                      <span className="font-medium font-body">{entry.name}</span>
+                      <span className="font-medium font-body">{entry.name || 'Anonymous'}</span>
                     </div>
                   </TableCell>
                   <TableCell className="text-right font-semibold font-mono text-base">
