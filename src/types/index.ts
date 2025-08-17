@@ -19,11 +19,10 @@ export interface ChallengeListResponse {
 }
 
 export interface LeaderboardEntry {
-  id: string;
   rank: number;
-  name: string;
-  steps: number;
-  avatar_url: string;
+  username: string;
+  total_steps: number;
+  location: string;
 }
 
 export interface LeaderboardData {
