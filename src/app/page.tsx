@@ -7,54 +7,41 @@ import { ChallengeList } from '@/components/challenge-list';
 import { LeaderboardView } from '@/components/leaderboard-view';
 import { Trophy } from 'lucide-react';
 import type { Challenge } from '@/types';
-import { getChallenges } from '@/lib/data';
+import { getChallengeById } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 
 function HomePageContent() {
   const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [allChallenges, setAllChallenges] = useState<Challenge[]>([]);
 
   const searchParams = useSearchParams();
   const router = useRouter();
 
   useEffect(() => {
-    const fetchAndSelectChallenge = async () => {
+    const challengeId = searchParams.get('challenge_id');
+
+    const fetchChallenge = async (id: string) => {
       setIsLoading(true);
-      try {
-        const [active, upcoming, past] = await Promise.all([
-          getChallenges({ status: 'active' }),
-          getChallenges({ status: 'upcoming' }),
-          getChallenges({ status: 'past' }),
-        ]);
-
-        const challenges = [
-          ...(active.challenges || []),
-          ...(upcoming.challenges || []),
-          ...(past.challenges || []),
-        ];
-        setAllChallenges(challenges);
-
-        // Now that all challenges are loaded, check the URL param.
-        const challengeId = searchParams.get('challenge_id');
-        if (challengeId) {
-          const challengeToSelect = challenges.find(c => c.id === challengeId);
-          if (challengeToSelect) {
-            setSelectedChallenge(challengeToSelect);
-          }
-        }
-      } catch (error) {
-        console.error("Failed to fetch challenges:", error);
-      } finally {
-        setIsLoading(false);
+      const { challenge, error } = await getChallengeById(id);
+      if (challenge) {
+        setSelectedChallenge(challenge);
+        // Clean up the URL once the challenge is loaded
+        router.replace(window.location.pathname, { scroll: false });
+      } else {
+        console.error("Failed to fetch challenge by ID:", error);
+        // If fetching fails, just load the normal challenge list
+        router.replace(window.location.pathname, { scroll: false });
       }
+      setIsLoading(false);
     };
-    fetchAndSelectChallenge();
-    // The dependency on searchParams is correct here, as we need to react
-    // to its presence on initial load.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
 
+    if (challengeId) {
+      fetchChallenge(challengeId);
+    } else {
+      setIsLoading(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run only once on mount
 
   const handleViewLeaderboard = (challenge: Challenge) => {
     setSelectedChallenge(challenge);
@@ -62,12 +49,9 @@ function HomePageContent() {
 
   const handleBackToList = () => {
     setSelectedChallenge(null);
-    // When going back, we can clean up the URL
-    router.replace(window.location.pathname, { scroll: false });
   };
   
-  // A more specific loading state for when we expect a challenge to be selected from the URL
-  if (isLoading && searchParams.get('challenge_id')) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-background">
         <main className="container mx-auto p-4 py-8 md:p-8">

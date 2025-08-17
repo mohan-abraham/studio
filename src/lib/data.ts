@@ -17,6 +17,21 @@ export async function getChallenges({ status }: { status: 'active' | 'past' | 'u
   }
 }
 
+export async function getChallengeById(id: string): Promise<{ challenge: Challenge | null, error: string | null }> {
+  try {
+    const response = await fetch(`${apiBaseUrl}/challenges/${id}/`, { next: { revalidate: 0 } });
+    if (!response.ok) {
+      console.error(`Failed to fetch challenge ${id}:`, { status: response.status, statusText: response.statusText });
+      return { challenge: null, error: `Failed to fetch challenge from server.` };
+    }
+    const data: Challenge = await response.json();
+    return { challenge: data, error: null };
+  } catch (error) {
+    console.error(`Error fetching challenge ${id}:`, error);
+    return { challenge: null, error: 'Could not connect to the backend server.' };
+  }
+}
+
 export async function getLeaderboard(id: string): Promise<LeaderboardData | null> {
   try {
     const leaderboardRes = await fetch(`${apiBaseUrl}/challenges/${id}/leaderboard/`, { next: { revalidate: 0 } });
