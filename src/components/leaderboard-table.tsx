@@ -62,7 +62,7 @@ export function LeaderboardTable({ leaderboard }: { leaderboard: LeaderboardEntr
                   </TableCell>
                   <TableCell className="text-right font-semibold font-mono text-base">
                     <div className="flex items-center justify-end gap-2">
-                      {entry.steps.toLocaleString()}
+                      {(entry.steps || 0).toLocaleString()}
                       <Footprints className="h-4 w-4 text-muted-foreground" />
                     </div>
                   </TableCell>
