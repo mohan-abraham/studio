@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { LeaderboardTable } from "./leaderboard-table";
 import { getLeaderboard } from "@/lib/data";
 import type { Challenge, LeaderboardData } from "@/types";
@@ -10,7 +10,7 @@ import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { Button } from "./ui/button";
 import { JoinChallengeButton } from "./join-challenge-button";
 
-export function LeaderboardView({
+function LeaderboardViewContent({
   challenge,
   onBack,
 }: {
@@ -77,4 +77,19 @@ export function LeaderboardView({
        </div>
     </div>
   );
+}
+
+
+export function LeaderboardView({
+    challenge,
+    onBack,
+  }: {
+    challenge: Challenge;
+    onBack: () => void;
+  }) {
+    return (
+        <Suspense fallback={<div>Loading...</div>}>
+            <LeaderboardViewContent challenge={challenge} onBack={onBack} />
+        </Suspense>
+    )
 }

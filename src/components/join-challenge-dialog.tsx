@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from 'next/navigation';
+import { useState } from "react";
 
 const formSchema = z.object({
   location: z.string().min(2, {
@@ -52,6 +53,8 @@ interface JoinChallengeDialogProps {
 export function JoinChallengeDialog({ challengeId, children, open, onOpenChange, onSuccess }: JoinChallengeDialogProps) {
   const { toast } = useToast();
   const router = useRouter();
+  const [isConnecting, setIsConnecting] = useState(false);
+
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -62,6 +65,7 @@ export function JoinChallengeDialog({ challengeId, children, open, onOpenChange,
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsConnecting(true);
     try {
       // Construct the redirect URL for the Fitbit login
       const params = new URLSearchParams({
@@ -75,11 +79,12 @@ export function JoinChallengeDialog({ challengeId, children, open, onOpenChange,
       // Redirect the user to the Fitbit login page
       window.location.href = fitbitLoginUrl;
 
-      // We might not get here if the redirect is instant.
-      // Call onSuccess to update the button state optimistically.
-      onSuccess();
+      // The page will redirect, so we don't need to call onSuccess here
+      // or reset the loading state immediately. If the redirect fails,
+      // the user will stay on the page and can try again.
 
     } catch (error) {
+      setIsConnecting(false);
       toast({
         title: "Error",
         description: (error as Error).message || 'Could not initiate connection with Fitbit.',
@@ -135,8 +140,8 @@ export function JoinChallengeDialog({ challengeId, children, open, onOpenChange,
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? 'Connecting...' : 'Connect and Join'}
+            <Button type="submit" className="w-full" disabled={isConnecting}>
+              {isConnecting ? 'Connecting...' : 'Connect and Join'}
             </Button>
           </form>
         </Form>
