@@ -1,16 +1,19 @@
 
 "use client";
 
-import { useState, useEffect, Suspense, useCallback } from "react";
+import { useState, useEffect, Suspense, useCallback, useMemo } from "react";
 import { LeaderboardTable } from "./leaderboard-table";
 import { getLeaderboard } from "@/lib/data";
 import type { Challenge, LeaderboardData, LeaderboardEntry } from "@/types";
 import { Skeleton } from "./ui/skeleton";
-import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
+import { AlertTriangle, ArrowLeft, RefreshCw, Search, Filter } from "lucide-react";
 import { Button } from "./ui/button";
 import { JoinChallengeButton } from "./join-challenge-button";
 import { cn } from "@/lib/utils";
 import { UserStepsDialog } from "./user-steps-dialog";
+import { Input } from "./ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
+import { Card, CardContent } from "./ui/card";
 
 function LeaderboardViewContent({
   challenge,
@@ -25,6 +28,8 @@ function LeaderboardViewContent({
   const [error, setError] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<LeaderboardEntry | null>(null);
   const [isStepsDialogOpen, setIsStepsDialogOpen] = useState(false);
+  const [nameSearch, setNameSearch] = useState("");
+  const [locationFilter, setLocationFilter] = useState("all");
 
   const fetchData = useCallback(async () => {
     setError(null);
@@ -49,7 +54,7 @@ function LeaderboardViewContent({
         initialLoad();
     }
   }, [challenge.id, fetchData]);
-
+  
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await fetchData();
@@ -60,6 +65,22 @@ function LeaderboardViewContent({
     setSelectedUser(entry);
     setIsStepsDialogOpen(true);
   };
+
+  const locations = useMemo(() => {
+    if (!leaderboard) return [];
+    const uniqueLocations = new Set(leaderboard.entries.map(e => e.location));
+    return ["all", ...Array.from(uniqueLocations)];
+  }, [leaderboard]);
+
+  const filteredLeaderboard = useMemo(() => {
+    if (!leaderboard) return [];
+    return leaderboard.entries.filter(entry => {
+        const nameMatch = entry.username.toLowerCase().includes(nameSearch.toLowerCase());
+        const locationMatch = locationFilter === 'all' || entry.location === locationFilter;
+        return nameMatch && locationMatch;
+    });
+  }, [leaderboard, nameSearch, locationFilter]);
+
 
   return (
     <div className="animate-in fade-in-50">
@@ -96,7 +117,38 @@ function LeaderboardViewContent({
                 <p className="mt-2 max-w-md text-sm">{error}</p>
             </div>
         ) : leaderboard ? (
-          <LeaderboardTable leaderboard={leaderboard.entries} isRefreshing={isRefreshing} onShowUserSteps={handleShowUserSteps} />
+            <>
+            <Card className="mb-6 bg-muted/50">
+              <CardContent className="p-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input 
+                      placeholder="Search by name..." 
+                      className="pl-10"
+                      value={nameSearch}
+                      onChange={(e) => setNameSearch(e.target.value)}
+                    />
+                  </div>
+                  <div className="relative">
+                     <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                     <Select value={locationFilter} onValueChange={setLocationFilter}>
+                        <SelectTrigger className="pl-10">
+                          <SelectValue placeholder="Filter by location" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {locations.map(loc => (
+                            <SelectItem key={loc} value={loc}>{loc === 'all' ? 'All Locations' : loc}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <LeaderboardTable leaderboard={filteredLeaderboard} isRefreshing={isRefreshing} onShowUserSteps={handleShowUserSteps} />
+            </>
         ) : null}
        </div>
         {selectedUser && (
