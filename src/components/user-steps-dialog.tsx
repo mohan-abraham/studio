@@ -3,14 +3,12 @@
 
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ScrollArea } from "./ui/scroll-area";
 import { Skeleton } from "./ui/skeleton";
-import { AlertTriangle, CalendarDays, Footprints } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import type { LeaderboardEntry, UserStepsResponse } from "@/types";
 import { getUserSteps } from "@/lib/data";
 import { format } from 'date-fns';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
   ChartContainer,
   ChartTooltip,
@@ -38,7 +36,11 @@ export function UserStepsDialog({ open, onOpenChange, challengeId, user }: UserS
         if (error) {
           setError(error);
         } else {
-          setData(steps);
+          // Sort the data chronologically
+          const sortedSteps = steps?.steps_json.sort((a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime());
+          if (steps) {
+            setData({ ...steps, steps_json: sortedSteps || [] });
+          }
         }
         setIsLoading(false);
       };
@@ -50,7 +52,7 @@ export function UserStepsDialog({ open, onOpenChange, challengeId, user }: UserS
     date: format(new Date(d.dateTime), 'MMM d'),
     steps: parseInt(d.value, 10),
     fullDate: format(new Date(d.dateTime), 'PPP'),
-  })).sort((a,b) => new Date(a.fullDate).getTime() - new Date(b.fullDate).getTime());
+  }));
 
   const chartConfig = {
     steps: {
@@ -88,24 +90,27 @@ export function UserStepsDialog({ open, onOpenChange, challengeId, user }: UserS
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
+                  fontSize={12}
                 />
                 <YAxis 
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
-                  tickFormatter={(value) => value.toLocaleString()}
+                  fontSize={12}
+                  tickFormatter={(value) => value > 999 ? `${(value/1000).toFixed(1)}k` : value}
                 />
                  <ChartTooltip
                     cursor={false}
                     content={
                       <ChartTooltipContent
                         formatter={(value, name, props) => (
-                           <div className="flex flex-col">
-                            <span className="font-bold">{props.payload.fullDate}</span>
-                            <span>{`${value.toLocaleString()} steps`}</span>
+                           <div className="flex flex-col gap-0.5">
+                            <span className="font-bold text-base">{props.payload.fullDate}</span>
+                            <span className="text-sm">{`${Number(value).toLocaleString()} steps`}</span>
                            </div>
                         )}
-                        labelClassName="text-lg"
+                        labelClassName="text-sm"
+                        indicator="dot"
                       />
                     }
                   />
@@ -122,4 +127,3 @@ export function UserStepsDialog({ open, onOpenChange, challengeId, user }: UserS
     </Dialog>
   );
 }
-
