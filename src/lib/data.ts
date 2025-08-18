@@ -1,5 +1,5 @@
 
-import type { Challenge, LeaderboardData, User } from '@/types';
+import type { Challenge, LeaderboardData, User, UserStepsResponse } from '@/types';
 
 const apiBaseUrl = 'http://localhost:8000/api/v1';
 
@@ -96,5 +96,25 @@ export async function checkUserJoinedChallenge(challengeId: string): Promise<{ i
     } catch (error) {
         console.error(`Error checking user challenge profile:`, error);
         return { isJoined: false, error: 'Could not connect to the backend server.' };
+    }
+}
+
+export async function getUserSteps(challengeId: string, userId: number): Promise<{ steps: UserStepsResponse | null, error: string | null }> {
+    try {
+        const response = await fetch(`${apiBaseUrl}/challenges/user-steps-json/${challengeId}/${userId}`, {
+            next: { revalidate: 0 },
+            cache: 'no-store',
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            return { steps: null, error: 'Failed to fetch user steps.' };
+        }
+
+        const data: UserStepsResponse = await response.json();
+        return { steps: data, error: null };
+    } catch (error) {
+        console.error(`Error fetching user steps:`, error);
+        return { steps: null, error: 'Could not connect to the backend server.' };
     }
 }

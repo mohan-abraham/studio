@@ -4,12 +4,13 @@
 import { useState, useEffect, Suspense, useCallback } from "react";
 import { LeaderboardTable } from "./leaderboard-table";
 import { getLeaderboard } from "@/lib/data";
-import type { Challenge, LeaderboardData } from "@/types";
+import type { Challenge, LeaderboardData, LeaderboardEntry } from "@/types";
 import { Skeleton } from "./ui/skeleton";
 import { AlertTriangle, ArrowLeft, RefreshCw } from "lucide-react";
 import { Button } from "./ui/button";
 import { JoinChallengeButton } from "./join-challenge-button";
 import { cn } from "@/lib/utils";
+import { UserStepsDialog } from "./user-steps-dialog";
 
 function LeaderboardViewContent({
   challenge,
@@ -22,6 +23,8 @@ function LeaderboardViewContent({
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedUser, setSelectedUser] = useState<LeaderboardEntry | null>(null);
+  const [isStepsDialogOpen, setIsStepsDialogOpen] = useState(false);
 
   const fetchData = useCallback(async () => {
     setError(null);
@@ -51,6 +54,11 @@ function LeaderboardViewContent({
     setIsRefreshing(true);
     await fetchData();
     setIsRefreshing(false);
+  };
+  
+  const handleShowUserSteps = (entry: LeaderboardEntry) => {
+    setSelectedUser(entry);
+    setIsStepsDialogOpen(true);
   };
 
   return (
@@ -88,9 +96,17 @@ function LeaderboardViewContent({
                 <p className="mt-2 max-w-md text-sm">{error}</p>
             </div>
         ) : leaderboard ? (
-          <LeaderboardTable leaderboard={leaderboard.entries} isRefreshing={isRefreshing} />
+          <LeaderboardTable leaderboard={leaderboard.entries} isRefreshing={isRefreshing} onShowUserSteps={handleShowUserSteps} />
         ) : null}
        </div>
+        {selectedUser && (
+            <UserStepsDialog
+                open={isStepsDialogOpen}
+                onOpenChange={setIsStepsDialogOpen}
+                challengeId={challenge.id}
+                user={selectedUser}
+            />
+        )}
     </div>
   );
 }

@@ -12,8 +12,9 @@ import type { LeaderboardEntry } from "@/types";
 import { Footprints, MapPin, Trophy } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from "./ui/card";
 import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
 
-export function LeaderboardTable({ leaderboard, isRefreshing }: { leaderboard: LeaderboardEntry[], isRefreshing?: boolean }) {
+export function LeaderboardTable({ leaderboard, onShowUserSteps, isRefreshing }: { leaderboard: LeaderboardEntry[], onShowUserSteps: (entry: LeaderboardEntry) => void, isRefreshing?: boolean }) {
   const getTrophyColor = (rank: number) => {
     switch (rank) {
       case 1: return "text-yellow-400";
@@ -70,10 +71,12 @@ export function LeaderboardTable({ leaderboard, isRefreshing }: { leaderboard: L
                      </div>
                   </TableCell>
                   <TableCell className="text-right font-semibold font-mono text-base">
-                    <div className="flex items-center justify-end gap-2">
-                      {(entry.total_steps || 0).toLocaleString()}
-                      <Footprints className="h-4 w-4 text-muted-foreground" />
-                    </div>
+                     <Button variant="ghost" onClick={() => onShowUserSteps(entry)} className="w-full justify-end">
+                        <div className="flex items-center justify-end gap-2">
+                            {(entry.total_steps || 0).toLocaleString()}
+                            <Footprints className="h-4 w-4 text-muted-foreground" />
+                        </div>
+                     </Button>
                   </TableCell>
                 </TableRow>
               ))}

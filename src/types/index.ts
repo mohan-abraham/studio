@@ -19,6 +19,7 @@ export interface ChallengeListResponse {
 }
 
 export interface LeaderboardEntry {
+  user_id: number;
   rank: number;
   username: string;
   total_steps: number;
@@ -41,3 +42,13 @@ export interface User {
     gpn_id: string;
     created_at: string;
   }
+
+export interface UserDailySteps {
+    dateTime: string;
+    value: string;
+}
+
+export interface UserStepsResponse {
+    user_id: number;
+    steps_json: UserDailySteps[];
+}
