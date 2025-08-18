@@ -3,13 +3,19 @@
 
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "./ui/scroll-area";
 import { Skeleton } from "./ui/skeleton";
 import { AlertTriangle, CalendarDays, Footprints } from "lucide-react";
 import type { LeaderboardEntry, UserStepsResponse } from "@/types";
 import { getUserSteps } from "@/lib/data";
 import { format } from 'date-fns';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart"
 
 interface UserStepsDialogProps {
   open: boolean;
@@ -39,23 +45,33 @@ export function UserStepsDialog({ open, onOpenChange, challengeId, user }: UserS
       fetchSteps();
     }
   }, [open, challengeId, user]);
+  
+  const chartData = data?.steps_json.map(d => ({
+    date: format(new Date(d.dateTime), 'MMM d'),
+    steps: parseInt(d.value, 10),
+    fullDate: format(new Date(d.dateTime), 'PPP'),
+  })).sort((a,b) => new Date(a.fullDate).getTime() - new Date(b.fullDate).getTime());
+
+  const chartConfig = {
+    steps: {
+      label: "Steps",
+      color: "hsl(var(--primary))",
+    },
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>Daily Steps for {user.username}</DialogTitle>
           <DialogDescription>
-            A day-by-day breakdown of the steps taken in this challenge.
+            A day-by-day visualization of steps taken in this challenge.
           </DialogDescription>
         </DialogHeader>
         <div className="mt-4">
           {isLoading ? (
             <div className="space-y-2">
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-[300px] w-full" />
             </div>
           ) : error ? (
             <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-destructive/50 bg-destructive/5 p-8 text-center text-destructive">
@@ -63,39 +79,41 @@ export function UserStepsDialog({ open, onOpenChange, challengeId, user }: UserS
                 <h2 className="mt-4 text-lg font-bold">Could not load steps</h2>
                 <p className="mt-1 text-sm">{error}</p>
             </div>
-          ) : data && data.steps_json.length > 0 ? (
-            <ScrollArea className="h-72 w-full rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>
-                        <div className="flex items-center gap-2">
-                            <CalendarDays className="h-4 w-4" />
-                            Date
-                        </div>
-                    </TableHead>
-                    <TableHead className="text-right">
-                         <div className="flex items-center justify-end gap-2">
-                            <Footprints className="h-4 w-4" />
-                            Steps
-                        </div>
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {data.steps_json.map((day) => (
-                    <TableRow key={day.dateTime}>
-                      <TableCell className="font-medium">{format(new Date(day.dateTime), 'PPP')}</TableCell>
-                      <TableCell className="text-right font-mono">
-                        {parseInt(day.value, 10).toLocaleString()}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </ScrollArea>
+          ) : chartData && chartData.length > 0 ? (
+            <ChartContainer config={chartConfig} className="h-[350px] w-full">
+              <BarChart data={chartData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
+                <CartesianGrid vertical={false} />
+                <XAxis 
+                  dataKey="date" 
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                />
+                <YAxis 
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  tickFormatter={(value) => value.toLocaleString()}
+                />
+                 <ChartTooltip
+                    cursor={false}
+                    content={
+                      <ChartTooltipContent
+                        formatter={(value, name, props) => (
+                           <div className="flex flex-col">
+                            <span className="font-bold">{props.payload.fullDate}</span>
+                            <span>{`${value.toLocaleString()} steps`}</span>
+                           </div>
+                        )}
+                        labelClassName="text-lg"
+                      />
+                    }
+                  />
+                <Bar dataKey="steps" fill="var(--color-steps)" radius={4} />
+              </BarChart>
+            </ChartContainer>
           ) : (
-             <div className="text-center py-16 text-muted-foreground font-body">
+             <div className="text-center h-[350px] flex items-center justify-center text-muted-foreground font-body">
                 No step data has been recorded for this user yet.
             </div>
           )}
@@ -104,3 +122,4 @@ export function UserStepsDialog({ open, onOpenChange, challengeId, user }: UserS
     </Dialog>
   );
 }
+

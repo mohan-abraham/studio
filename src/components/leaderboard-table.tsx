@@ -45,7 +45,7 @@ export function LeaderboardTable({ leaderboard, onShowUserSteps, isRefreshing }:
             </TableHeader>
             <TableBody>
               {leaderboard.map((entry) => (
-                <TableRow key={entry.rank} className={entry.rank <= 3 ? 'bg-primary/5' : ''}>
+                <TableRow key={entry.user_id} className={entry.rank <= 3 ? 'bg-primary/5' : ''}>
                   <TableCell className="text-center font-bold text-lg font-body">
                     <div className="flex justify-center items-center gap-2">
                       {entry.rank <= 3 ? (
@@ -92,3 +92,4 @@ export function LeaderboardTable({ leaderboard, onShowUserSteps, isRefreshing }:
     </Card>
   );
 }
+
