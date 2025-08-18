@@ -10,6 +10,7 @@ import type { Challenge } from '@/types';
 import { getChallengeById } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UserProfile } from '@/components/user-profile';
+import { HelpPopover } from '@/components/help-popover';
 
 function HomePageContent() {
   const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(null);
@@ -79,7 +80,10 @@ function HomePageContent() {
                     Stride Leaderboard
                   </h1>
                 </div>
-                <UserProfile />
+                <div className="flex items-center gap-2">
+                  <HelpPopover />
+                  <UserProfile />
+                </div>
             </header>
 
             <div className="text-center mb-8">
